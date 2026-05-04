@@ -1,0 +1,190 @@
+@extends('admins.layouts.master')
+@section('title', 'Testing Category Create')
+@section('content')
+    <div class="content-body">
+        <div class="card">
+            <div class="page-header">
+                <div class="col-8 px-0">
+                    <h2 class="content-header-title float-left mb-0"> Testing Category Create</h2>
+                </div>
+                <div class="col-4 d-flex flex-row-reverse px-0">
+                    <a class="btn btn-primary btn-round btn-sm " href="{{ route('admin.category.test.index') }}"><i
+                            data-feather="list"></i> List View</a>
+                </div>
+            </div>
+            <div class="row" id="basic-table">
+                <div class="col-12">
+                    <div class="card-body">
+                        <form class="row" id="ajax_form" action="{{ route('admin.category.store') }}" method="POST"
+                            enctype="multipart/form-data">
+                            @csrf
+                            <input type="hidden" name="type" value="Test">
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label>Main Category</label>
+                                <select name="main_category" id="main_category" class="form-control">
+                                    <option value="">--Select Main Category--</option>
+                                    @foreach ($mainCategories as $category)
+                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label>Sub Category</label>
+                                <select name="parent_id" id="sub_category" class="form-control">
+                                    <option value="">--Select Sub Category--</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label>Child Category</label>
+                                <select name="parent_id" id="child_category" class="form-control">
+                                    <option value="">--Select Child Category--</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Title</label>
+                                <input type="text" class="form-control custom-input" name="name" id="category_title"
+                                    required placeholder="Enter Category Name" />
+                                @if ($errors->has('name'))
+                                    <span class="error">{{ $errors->first('name') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Slug</label>
+                                <input type="text" class="form-control custom-input" name="slug" id="slug"
+                                    placeholder="Enter Slug Here" />
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Meta Title</label>
+                                <input type="text" class="form-control custom-input" name="meta_title" id="meta_title"
+                                    placeholder="Enter Meta Title" />
+                                @if ($errors->has('meta_title'))
+                                    <span class="error">{{ $errors->first('meta_title') }}</span>
+                                @endif
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Meta Keyword</label>
+                                <input type="text" class="form-control custom-input" name="meta_keywords"
+                                    id="meta_keywords" placeholder="Type Meta Keyword" />
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Tagline</label>
+                                <input type="text" class="form-control custom-input" name="tagline" id="tagline"
+                                    placeholder="Category Tag line " />
+                            </div>
+
+                            <div class="col-md-4 col-sm-6 form-group" id="image_field">
+                                <label class="form-label">Image</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="file" name="image" class="form-control custom-input"
+                                        placeholder="Category Image" onchange="previewImage(event)" style="max-width: 88%;">
+                                    <img id="image-preview" src="#" alt="Image Preview"
+                                        style="display: none; margin-left: 10px; height: 50px; width:50px; border:1px solid #ccc; padding:3px; border-radius:5px;" />
+                                </div>
+                                <small class="text-muted">Required size: 1040x694 px</small>
+                                @if ($errors->has('image'))
+                                    <span class="error">{{ $errors->first('image') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="col-md-12 col-sm-6 form-group">
+                                <label class="form-label">Meta Description</label>
+                                <textarea required class="form-control custom-input" name="meta_description" id="meta_description" rows="5"
+                                    placeholder="Enter Target Description"></textarea>
+                            </div>
+
+                            <div class="col-12 d-flex flex-row-reverse">
+                                <button class="btn btn-primary btn-icon" id="save-btn" type="submit">
+                                    <i data-feather='save'></i> Save
+                                </button>
+                                <button class="btn btn-warning btn-icon mr-1" type="reset">
+                                    <i data-feather='refresh-ccw'></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div> <!-- end col -->
+        </div>
+    </div>
+@endsection
+
+@push('js')
+    <script type="text/javascript">
+        $('#category_title').keyup(function(e) {
+            $('#slug').val(convertToSlug($(this).val()));
+        });
+
+        function convertToSlug(Text) {
+            return Text.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+        }
+    </script>
+
+    <script>
+      // Sub Category load হবে
+$('#main_category').change(function() {
+    let mainCatId = $(this).val();
+
+    if (mainCatId) {
+        $.ajax({
+            url: "{{ route('admin.category.getSubCategories') }}",
+            type: "GET",
+            data: { parent_id: mainCatId },
+            success: function(response) {
+                $('#sub_category').empty();
+                $('#sub_category').append('<option value="">--Select Sub Category--</option>');
+                $.each(response, function(key, value) {
+                    $('#sub_category').append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+
+                // reset child category dropdown
+                $('#child_category').empty().append('<option value="">--Select Child Category--</option>');
+            }
+        });
+    } else {
+        $('#sub_category').empty().append('<option value="">--Select Sub Category--</option>');
+        $('#child_category').empty().append('<option value="">--Select Child Category--</option>');
+    }
+});
+
+// Child Category load হবে
+$('#sub_category').change(function() {
+    let subCatId = $(this).val();
+
+    if (subCatId) {
+        $.ajax({
+            url: "{{ route('admin.category.getTestCategories') }}",
+            type: "GET",
+            data: { parent_id: subCatId },
+            success: function(response) {
+                $('#child_category').empty();
+                $('#child_category').append('<option value="">--Select Child Category--</option>');
+                $.each(response, function(key, value) {
+                    $('#child_category').append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+            }
+        });
+    } else {
+        $('#child_category').empty().append('<option value="">--Select Child Category--</option>');
+    }
+});
+
+    </script>
+
+    <script>
+        function previewImage(event) {
+            const input = event.target;
+            const reader = new FileReader();
+
+            reader.onload = function() {
+                const preview = document.getElementById('image-preview');
+                preview.src = reader.result;
+                preview.style.display = 'block';
+            }
+
+            if (input.files && input.files[0]) {
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+@endpush

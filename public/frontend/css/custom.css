@@ -1,0 +1,146 @@
+.info-column ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.info-column li {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+}
+
+.info-column li img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 15px;
+    border-radius: 4px;
+}
+
+.lab-item {
+    display: block;
+    background: #fff;
+    border-radius: 6px;
+    overflow: hidden;
+    text-align: center;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.lab-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.lab-image {
+    width: 100%;
+    height: 160px;
+    overflow: hidden;
+}
+
+.lab-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: all 0.4s ease;
+}
+
+.lab-item:hover img {
+    transform: scale(1.05);
+}
+
+.lab-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    padding: 12px;
+    margin: 0;
+    background-color: #fff;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 767px) {
+    .lab-image {
+        height: 130px;
+    }
+}
+
+.category-buttons-list {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    margin: 40px auto;
+}
+
+.category-buttons-list a,
+.category-buttons-list button {
+    width: 130px;
+    background: #1e83ec;
+    border-radius: 20px;
+    padding: 14px;
+    color: #fff;
+    text-align: center;
+    margin-right: 16px;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    min-width: initial;
+    text-transform: capitalize;
+}
+
+.category-buttons-list a svg,
+.category-buttons-list button svg {
+    height: 45px;
+}
+
+.product-card {
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    transition: 0.3s ease;
+}
+
+.product-card:hover {
+    border-color: #e8262e;
+    /* logo red */
+    transform: scale(1.03);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+}
+
+/* important: parent li relative না রাখাই ভালো */
+.mega-menu {
+    position: static;
+}
+
+/* dropdown panel */
+.mega-menu-content {
+    position: absolute;
+    top: 100%;   /* header-lower এর নিচে বসবে */
+
+    left: 0;
+    width: 100%;
+
+    background: #f3f3f3;
+    padding: 30px 0;
+
+    display: none;
+    z-index: 999;
+}
+
+/* show */
+.mega-menu:hover .mega-menu-content {
+    display: block;
+}
+.mega-menu-content ul {
+    padding-left: 0;
+    list-style: none;
+}
+
+.mega-menu-content h5 {
+    font-weight: bold;
+}
+

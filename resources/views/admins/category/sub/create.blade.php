@@ -1,0 +1,208 @@
+@extends('admins.layouts.master')
+@section('title', 'Sub Category Create')
+@section('content')
+    <div class="content-body">
+        <div class="card">
+            <div class="page-header">
+                <div class="col-8 px-0">
+                    <h2 class="content-header-title float-left mb-0">Sub Category Create</h2>
+                </div>
+                <div class="col-4 d-flex flex-row-reverse px-0">
+                    <a class="btn btn-primary btn-round btn-sm " href="{{ route('admin.category.sub.index') }}"><i
+                            data-feather="list"></i> List View</a>
+                </div>
+            </div>
+            <div class="row" id="basic-table">
+                <div class="col-12">
+                    <div class="card-body">
+                        <form class="row" id="ajax_form" action="{{ route('admin.category.store') }}" method="POST"
+                            enctype="multipart/form-data">
+                            @csrf
+
+                            <input type="hidden" name="type" value="Sub">
+                            <div class="col-md-4 col-sm-6 form-group" id="parent_input">
+                                <label class="form-label">Parent Category</label>
+                                <select class="form-control" name="parent_id" id="parent_id">
+                                    <option value="">--Select Parent Category--</option>
+                                        @foreach ($mainCategories as $category)
+                                            <option value="{{ $category->id }}" data-type="Sub">{{ $category->name }}
+                                            </option>
+                                        @endforeach
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Title</label>
+                                <input type="text" class="form-control custom-input" name="name" id="category_title"
+                                    required placeholder="Enter Category Name" />
+                                @if ($errors->has('name'))
+                                    <span class="error">{{ $errors->first('name') }}</span>
+                                @endif
+                            </div>
+
+
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Slug</label>
+                                <input type="text" class="form-control custom-input" name="slug" id="slug"
+                                    placeholder="Enter Slug Here" />
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Meta Title</label>
+                                <input type="text" class="form-control custom-input" name="meta_title" id="meta_title"
+                                    placeholder="Enter Meta Title" />
+                                @if ($errors->has('meta_title'))
+                                    <span class="error">{{ $errors->first('meta_title') }}</span>
+                                @endif
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Meta Keyword</label>
+                                <input type="text" class="form-control custom-input" name="meta_keywords"
+                                    id="meta_keywords" placeholder="Type Meta Keyword" />
+                            </div>
+                            <div class="col-md-4 col-sm-6 form-group">
+                                <label class="form-label">Tagline</label>
+                                <input type="text" class="form-control custom-input" name="tagline" id="tagline"
+                                    placeholder="Category Tag line " />
+                            </div>
+
+                            <div class="col-md-4 col-sm-6 form-group" id="image_field">
+                                <label class="form-label">Image</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="file" name="image" class="form-control custom-input"
+                                        placeholder="Category Image" onchange="previewImage(event)" style="max-width: 88%;">
+                                        <img id="image-preview" src="#" alt="Image Preview"
+                                        style="display: none; margin-left: 10px; height: 50px; width:50px; border:1px solid #ccc; padding:3px; border-radius:5px;" />
+                                    </div>
+                                    <small class="text-muted">Required size: 160x114 px</small>
+                                    @if ($errors->has('image'))
+                                    <span class="error">{{ $errors->first('image') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="col-md-12 col-sm-6 form-group">
+                                <label class="form-label">Meta Description</label>
+                                <textarea required class="form-control custom-input" name="meta_description" id="meta_description" rows="5"
+                                    placeholder="Enter Target Description"></textarea>
+                            </div>
+
+                            <div class="col-md-12 col-sm-6 form-group" id="description_field">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control custom-input" name="description" id="description" rows="5"
+                                    placeholder="Description"></textarea>
+                            </div>
+
+                            <div class="col-12 d-flex flex-row-reverse">
+                                <button class="btn btn-primary btn-icon" id="save-btn" type="submit">
+                                    <i data-feather='save'></i> Save
+                                </button>
+                                <button class="btn btn-warning btn-icon mr-1" type="reset">
+                                    <i data-feather='refresh-ccw'></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div> <!-- end col -->
+        </div>
+    </div>
+@endsection
+
+@push('js')
+    <script type="text/javascript">
+        $('#category_title').keyup(function(e) {
+        $('#slug').val(convertToSlug($(this).val()));
+
+        });
+
+        function convertToSlug(Text) {
+            return Text.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+        }
+
+        $('#category_type').on('change', function() {
+            let type = $(this).val();
+
+            if (type == 'Main') {
+                $('#parent_input').hide();
+                $('#parent_id').val('');
+            } else {
+                $('#parent_input').show();
+
+                if (type == 'Sub') {
+                    $('#main-category-options').show();
+                    $('#sub-category-options').hide();
+                } else if (type == 'Subsub') {
+                    $('#main-category-options').hide();
+                    $('#sub-category-options').show();
+                }
+            }
+        }).trigger('change'); // initial trigger
+    </script>
+    <script>
+        function previewImage(event) {
+            const input = event.target;
+            const reader = new FileReader();
+
+            reader.onload = function() {
+                const preview = document.getElementById('image-preview');
+                preview.src = reader.result;
+                preview.style.display = 'block';
+            }
+
+            if (input.files && input.files[0]) {
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+
+    <script src="https://cdn.ckeditor.com/4.20.0/standard/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('description', {
+            filebrowserUploadUrl: "{{ route('admin.imageUpload', ['_token' => csrf_token()]) }}",
+            filebrowserUploadMethod: 'form',
+            width: "100%",
+            height: "300px",
+            toolbar: [{
+                    name: 'document',
+                    items: ['Preview']
+                },
+                {
+                    name: 'clipboard',
+                    items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo']
+                },
+                {
+                    name: 'editing',
+                    items: ['Find', 'Replace', '-', 'SelectAll', '-', 'Scayt']
+                },
+                {
+                    name: 'insert',
+                    items: ['Image', 'Table', 'HorizontalRule', 'Smiley', 'SpecialChar', 'PageBreak']
+                },
+                '/',
+                {
+                    name: 'styles',
+                    items: ['Styles', 'Format']
+                },
+                {
+                    name: 'basicstyles',
+                    items: ['Bold', 'Italic', 'Strike', '-', 'RemoveFormat']
+                },
+                {
+                    name: 'paragraph',
+                    items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'list',
+                        'blocks', 'align', 'bidi', 'paragraph', 'justify', 'left', 'right'
+                    ]
+                },
+                {
+                    name: 'links',
+                    items: ['Link', 'Unlink', 'Anchor']
+                },
+                {
+                    name: 'tools',
+                    items: ['Maximize', '-', 'About']
+                },
+
+            ],
+        });
+    </script>
+@endpush
